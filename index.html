@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice &amp; Verifikasi QR UGD — Puskesmas Sampanahan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/logo-pkm.png" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="UGD Sampanahan" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- HEADER APLIKASI -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./assets/logo-pkm.png" alt="Logo Puskesmas" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>UGD Puskesmas Sampanahan</h1>
+          <p>PWA Sistem Invoice Layanan &amp; Verifikasi QR Code</p>
+        </div>
+      </div>
+      <div class="status-badges">
+        <span id="network-badge" class="badge badge-offline">Cek koneksi...</span>
+        <span id="queue-badge" class="badge badge-queue">Antrean Offline: 0</span>
+        <button type="button" id="install-pwa-btn" class="btn btn-install hidden">Install Aplikasi</button>
+      </div>
+    </div>
+
+    <nav class="tab-nav">
+      <button type="button" class="tab-btn active" data-tab="form-tab">1. Form Invoice UGD</button>
+      <button type="button" class="tab-btn" data-tab="preview-tab">2. Pratinjau &amp; Cetak</button>
+      <button type="button" class="tab-btn" data-tab="history-tab">3. Riwayat &amp; Antrean Offline</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== MODE VERIFIKASI QR (?verify=TOKEN) ==================== -->
+    <section id="verify-view" class="verify-card hidden">
+      <div class="verify-header">
+        <img src="./assets/logo-pkm.png" alt="Logo PKM" class="verify-logo" onerror="this.style.display='none'" />
+        <h2>VERIFIKASI KEASLIAN DOKUMEN</h2>
+        <p>UGD — UPTD Puskesmas Sampanahan<br />Jl. Alam Unda Samp Hilir RT 6, 72166</p>
+      </div>
+      <div id="verify-body" class="verify-body">
+        <p class="muted">Memeriksa token verifikasi...</p>
+      </div>
+      <div class="verify-footer no-print">
+        <a href="./index.html" class="btn btn-outline">Kembali ke Aplikasi Utama</a>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: FORM INPUT ==================== -->
+    <section id="form-tab" class="tab-panel active no-print">
+      <form id="invoice-form" class="card">
+        <div class="card-header">
+          <h2>Input Data Invoice &amp; Kunjungan UGD</h2>
+          <p class="muted">
+            Nomor Invoice / Surat bisa diisi manual bila sudah didapat dari PKM Induk, atau dikosongkan sementara agar otomatis tercatat sebagai <strong>DRAFT / Menunggu No. Surat</strong>.
+          </p>
+        </div>
+
+        <input type="hidden" id="doc-token" />
+
+        <!-- Identitas utama & nomor surat -->
+        <div class="form-grid form-grid-2">
+          <div class="form-group full">
+            <label for="no-surat">Nomor Invoice / Surat (PKM Induk)</label>
+            <input type="text" id="no-surat" placeholder="Contoh: 440/015/UGD-PKM/XII/2026 (boleh dikosongkan dulu)" />
+          </div>
+
+          <div class="form-group">
+            <label for="nama">NAMA *</label>
+            <input type="text" id="nama" required placeholder="Nama lengkap pasien" />
+          </div>
+          <div class="form-group">
+            <label for="nik">NIK</label>
+            <input type="text" id="nik" maxlength="16" placeholder="16 digit NIK" />
+          </div>
+        </div>
+
+        <!-- Field ringkas: 4 kolom di layar PC/laptop lebar, 2 kolom di tablet, 1 kolom di HP -->
+        <div class="form-grid form-grid-4">
+          <div class="form-group">
+            <label for="jk">Jenis Kelamin (JK) *</label>
+            <select id="jk" required>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tgl-lahir">Tanggal Lahir</label>
+            <input type="date" id="tgl-lahir" />
+          </div>
+          <div class="form-group">
+            <label for="umur">Umur (Otomatis)</label>
+            <input type="text" id="umur" placeholder="Otomatis dari Tgl Lahir" />
+          </div>
+          <div class="form-group">
+            <label for="tgl-rawat">Tanggal Di Rawat *</label>
+            <input type="date" id="tgl-rawat" required />
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="form-group full">
+            <label for="alamat">Alamat</label>
+            <input type="text" id="alamat" placeholder="Alamat lengkap pasien" />
+          </div>
+
+          <div class="form-group full">
+            <label for="keluhan">Keluhan Masuk UGD</label>
+            <textarea id="keluhan" rows="2" placeholder="Ringkasan keluhan saat masuk UGD"></textarea>
+          </div>
+        </div>
+
+        <!-- BAGIAN A: TINDAKAN -->
+        <h3 class="section-title">A. TINDAKAN</h3>
+        <div class="table-wrap">
+          <table class="input-table service-table">
+            <thead>
+              <tr>
+                <th style="width:46%">Uraian Tindakan</th>
+                <th style="width:14%">Jumlah</th>
+                <th style="width:20%">Tarif (Rp)</th>
+                <th style="width:20%">Total (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="tindakan-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- BAGIAN B: LAB -->
+        <h3 class="section-title">B. LAB (6 Baris)</h3>
+        <div class="table-wrap">
+          <table class="input-table service-table">
+            <thead>
+              <tr>
+                <th style="width:46%">Nama Pemeriksaan Lab</th>
+                <th style="width:14%">Jumlah</th>
+                <th style="width:20%">Tarif (Rp)</th>
+                <th style="width:20%">Total (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="lab-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="total-bar">
+          <span>TOTAL KESELURUHAN:</span>
+          <strong id="grand-total-display">Rp 0</strong>
+        </div>
+
+        <div class="form-grid form-grid-2" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label for="tgl-cetak">Tanggal Pengesahan (KOTABARU, ...)</label>
+            <input type="date" id="tgl-cetak" required />
+          </div>
+          <div class="form-group">
+            <label for="verify-base-url">URL Dasar Verifikasi QR</label>
+            <input type="text" id="verify-base-url" placeholder="https://username.github.io/nama-repo/" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Simpan &amp; Buat QR Verifikasi</button>
+          <button type="button" id="reset-form-btn" class="btn btn-outline">Reset / Input Baru</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: PRATINJAU & CETAK ==================== -->
+    <section id="preview-tab" class="tab-panel">
+      <div class="preview-toolbar no-print">
+        <button type="button" id="print-btn" class="btn btn-primary">Cetak Lembar (A4/F4)</button>
+        <button type="button" id="simulate-scan-btn" class="btn btn-outline">Uji Simulasi Scan QR</button>
+        <button type="button" id="back-to-edit-btn" class="btn btn-outline">Edit Data Ini</button>
+      </div>
+      <p class="muted no-print" style="margin-bottom: 0.75rem;">
+        Di layar HP, lembar pratinjau dapat digeser ke samping agar proporsi kertas cetak resmi (210mm) tetap terjaga saat dicetak ke A4/F4.
+      </p>
+
+      <!-- WADAH SCROLL RESPONSIF UNTUK HP -->
+      <div class="print-scroll-wrap">
+        <!-- LEMBAR CETAK RESMI -->
+        <article id="print-sheet" class="print-sheet">
+          <div class="kop">
+            <img src="./assets/logo-pkm.png" alt="Logo Puskesmas" class="kop-logo" onerror="this.style.visibility='hidden'" />
+            <div class="kop-text">
+              <div class="kop-line-1">PEMERINTAH KABUPATEN KOTABARU</div>
+              <div class="kop-line-2">DINAS KESEHATAN</div>
+              <div class="kop-line-3">PUSKESMAS SAMPANAHAN</div>
+              <div class="kop-address">Jl. Alam unda Samp Hilir rt 6 72166</div>
+            </div>
+          </div>
+          <hr class="kop-divider" />
+
+          <div class="doc-title-block">
+            <h2>INVOICE</h2>
+            <p id="p-no-surat" class="doc-number">DRAFT / Menunggu No. Surat PKM Induk</p>
+          </div>
+
+          <table class="meta-table">
+            <tr><td class="label">NAMA</td><td class="colon">:</td><td id="p-nama">-</td></tr>
+            <tr><td class="label">NIK</td><td class="colon">:</td><td id="p-nik">-</td></tr>
+            <tr><td class="label">JK</td><td class="colon">:</td><td id="p-jk">-</td></tr>
+            <tr><td class="label">TGL LAHIR</td><td class="colon">:</td><td id="p-tgl-lahir">-</td></tr>
+            <tr><td class="label">UMUR</td><td class="colon">:</td><td id="p-umur">-</td></tr>
+            <tr><td class="label">ALAMAT</td><td class="colon">:</td><td id="p-alamat">-</td></tr>
+            <tr><td class="label">TGL DI RAWAT</td><td class="colon">:</td><td id="p-tgl-rawat">-</td></tr>
+            <tr><td class="label">KELUHAN MASUK UGD</td><td class="colon">:</td><td id="p-keluhan">-</td></tr>
+          </table>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width:52%; text-align:left;">A. TINDAKAN</th>
+                <th style="width:12%">Jumlah</th>
+                <th style="width:18%">Tarif</th>
+                <th style="width:18%">Total</th>
+              </tr>
+            </thead>
+            <tbody id="p-tindakan-tbody"></tbody>
+          </table>
+
+          <table class="items-table" style="margin-top: 10px;">
+            <thead>
+              <tr>
+                <th style="width:52%; text-align:left;">B. Lab</th>
+                <th style="width:12%">Jumlah</th>
+                <th style="width:18%">Tarif</th>
+                <th style="width:18%">Total</th>
+              </tr>
+            </thead>
+            <tbody id="p-lab-tbody"></tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="3" style="text-align:right; font-weight:bold;">Total</td>
+                <td id="p-grand-total" style="text-align:right; font-weight:bold;">Rp 0</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="signature-area">
+            <div class="sig-box">
+              <p id="p-tempat-tgl">KOTABARU, ....</p>
+              <div class="qr-wrapper">
+                <canvas id="qr-canvas" width="132" height="132"></canvas>
+              </div>
+              <p id="p-token-caption" class="token-caption">ID: -</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RIWAYAT & ANTREAN OFFLINE ==================== -->
+    <section id="history-tab" class="tab-panel no-print">
+      <div class="card">
+        <div class="card-header row-between">
+          <div>
+            <h2>Riwayat &amp; Antrean Sinkronisasi Offline</h2>
+            <p class="muted">Buka dokumen <strong>DRAFT</strong> untuk melengkapi nomor surat dari PKM Induk, atau sinkronkan antrean ke Firebase saat sinyal tersedia.</p>
+          </div>
+          <button type="button" id="sync-all-btn" class="btn btn-primary">Sinkronkan ke Firebase</button>
+        </div>
+        <div id="sync-log" class="sync-log hidden"></div>
+        <div class="table-wrap">
+          <table class="input-table history-table">
+            <thead>
+              <tr>
+                <th>No. Surat / Status</th>
+                <th>Pasien &amp; Tgl Rawat</th>
+                <th>Total</th>
+                <th>Status Sync</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="5" style="text-align:center;" class="muted">Belum ada data tersimpan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./qr-encoder.js"></script>
+  <script src="./firebase-sync.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
