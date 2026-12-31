@@ -1,0 +1,22 @@
+{
+  "name": "Invoice & Verifikasi QR UGD Puskesmas Sampanahan",
+  "short_name": "UGD Sampanahan",
+  "description": "PWA Sistem Invoice Layanan UGD & Verifikasi QR Code UPTD Puskesmas Sampanahan",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./assets/logo-pkm.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/logo-pkm.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
