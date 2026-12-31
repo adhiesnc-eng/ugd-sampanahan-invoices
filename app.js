@@ -16,7 +16,7 @@
     unit: "PUSKESMAS SAMPANAHAN",
     unitVerifikasi: "UGD — UPTD Puskesmas Sampanahan",
     alamat: "Jl. Alam Unda Desa Sampanahan Hilir Kecamatan Sampanahan - Kode Pos 72166",
-    tempatCetak: "SAMPANAHAN HILIR"
+    tempatCetak: "KOTABARU"
   };
 
   const FIREBASE_FALLBACK = {
@@ -633,9 +633,15 @@
     const header = document.querySelector(".app-header");
     if (header) header.classList.add("hidden");
     document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
+
     const card = $("verify-view");
     const body = $("verify-body");
     if (card) card.classList.remove("hidden");
+
+    // Sembunyikan tombol/footer kembali ke aplikasi utama saat mode verifikasi QR aktif
+    const verifyFooter = document.querySelector(".verify-footer");
+    if (verifyFooter) verifyFooter.style.display = "none";
+
     applyKopSurat();
     if (!body) return;
 
