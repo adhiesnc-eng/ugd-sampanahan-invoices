@@ -2,8 +2,8 @@ const KOP_CONFIG = {
   instansi: "PEMERINTAH KABUPATEN KOTABARU",
   dinas: "DINAS KESEHATAN",
   unit: "UPTD PUSKESMAS SAMPANAHAN — UNIT GAWAT DARURAT (UGD)",
-  alamat: "Jl. Raya Sampanahan Hilir, Kec. Sampanahan, Kab. Kotabaru, Kalimantan Selatan",
-  kontak: "" // opsional, misal: "Email: ... | Telp: ..."
+  alamat: "Jl. Alam Unda Desa Sampanahan Hilir Kecamatan Sampanahan - Kode Pos 72166",
+  kontak: "" // opsional, misal: "Email: Email : puskesmasperawatansampanahan@gmail.com... | Telp: ..."
 };
 
 function applyKopSurat() {
