@@ -13,7 +13,8 @@
   const KOP_CONFIG = {
     instansi: "PEMERINTAH KABUPATEN KOTABARU",
     dinas: "DINAS KESEHATAN",
-    unit: "UPTD PUSKESMAS SAMPANAHAN — UNIT GAWAT DARURAT (UGD)",
+    unit: "PUSKESMAS SAMPANAHAN",
+    unitVerifikasi: "UGD — UPTD Puskesmas Sampanahan",
     alamat: "Jl. Alam Unda Desa Sampanahan Hilir Kecamatan Sampanahan - Kode Pos 72166",
     tempatCetak: "KOTABARU"
   };
@@ -98,38 +99,19 @@
 
   // ==================== KOP SURAT (TANPA EDIT INDEX.HTML) ====================
   function applyKopSurat() {
-    const addrEl =
-      $("kop-alamat") ||
-      $("p-kop-alamat") ||
-      document.querySelector(".kop-alamat") ||
-      document.querySelector("[data-kop='alamat']");
-    if (addrEl && KOP_CONFIG.alamat) {
-      addrEl.textContent = KOP_CONFIG.alamat;
-    }
+    const line1 = document.querySelector(".kop-line-1");
+    const line2 = document.querySelector(".kop-line-2");
+    const line3 = document.querySelector(".kop-line-3");
+    const addr = document.querySelector(".kop-address");
+    const verifySub = document.querySelector(".verify-header p");
 
-    const unitEl =
-      $("kop-unit") ||
-      $("p-kop-unit") ||
-      document.querySelector(".kop-unit") ||
-      document.querySelector("[data-kop='unit']");
-    if (unitEl && KOP_CONFIG.unit) {
-      unitEl.textContent = KOP_CONFIG.unit;
-    }
+    if (line1 && KOP_CONFIG.instansi) line1.textContent = KOP_CONFIG.instansi;
+    if (line2 && KOP_CONFIG.dinas) line2.textContent = KOP_CONFIG.dinas;
+    if (line3 && KOP_CONFIG.unit) line3.textContent = KOP_CONFIG.unit;
+    if (addr && KOP_CONFIG.alamat) addr.textContent = KOP_CONFIG.alamat;
 
-    const instEl =
-      $("kop-instansi") ||
-      document.querySelector(".kop-instansi") ||
-      document.querySelector("[data-kop='instansi']");
-    if (instEl && KOP_CONFIG.instansi) {
-      instEl.textContent = KOP_CONFIG.instansi;
-    }
-
-    const dinasEl =
-      $("kop-dinas") ||
-      document.querySelector(".kop-dinas") ||
-      document.querySelector("[data-kop='dinas']");
-    if (dinasEl && KOP_CONFIG.dinas) {
-      dinasEl.textContent = KOP_CONFIG.dinas;
+    if (verifySub && KOP_CONFIG.alamat) {
+      verifySub.innerHTML = `${KOP_CONFIG.unitVerifikasi || KOP_CONFIG.unit}<br />${KOP_CONFIG.alamat}`;
     }
   }
 
@@ -213,7 +195,7 @@
 
     const payload = {
       token: record.token,
-      unit: KOP_CONFIG.unit || "UGD — UPTD Puskesmas Sampanahan",
+      unit: KOP_CONFIG.unitVerifikasi || KOP_CONFIG.unit || "UGD — UPTD Puskesmas Sampanahan",
       noSurat: record.noSurat || "",
       statusSurat: record.noSurat ? "RESMI" : "DRAFT / Menunggu No. Surat",
       tglRawat: record.tglRawat || "",
@@ -654,6 +636,7 @@
     const card = $("verify-view");
     const body = $("verify-body");
     if (card) card.classList.remove("hidden");
+    applyKopSurat();
     if (!body) return;
 
     let data = getByTokenLocal(token);
@@ -669,7 +652,7 @@
       body.innerHTML = `
         <div class="verify-status verify-invalid">TIDAK DITEMUKAN / TIDAK VALID</div>
         <p class="muted" style="text-align:center;">
-          Kode <strong>${token}</strong> tidak cocok dengan catatan resmi ${KOP_CONFIG.unit} atau belum tersinkron ke server.
+          Kode <strong>${token}</strong> tidak cocok dengan catatan resmi ${KOP_CONFIG.unitVerifikasi || KOP_CONFIG.unit} atau belum tersinkron ke server.
         </p>`;
       return;
     }
@@ -684,7 +667,7 @@
       <div class="verify-status ${statusClass}">${statusText}</div>
       <table class="verify-table">
         <tr><td class="v-label">Kode Verifikasi</td><td style="font-family:monospace;font-weight:bold;">${data.token}</td></tr>
-        <tr><td class="v-label">Unit Penerbit</td><td>${KOP_CONFIG.unit}</td></tr>
+        <tr><td class="v-label">Unit Penerbit</td><td>${KOP_CONFIG.unitVerifikasi || KOP_CONFIG.unit}</td></tr>
         <tr><td class="v-label">No. Invoice / Surat</td><td>${data.noSurat || "DRAFT / Menunggu No. Surat PKM Induk"}</td></tr>
         <tr><td class="v-label">Tanggal Rawat</td><td>${formatDateID(data.tglRawat)}</td></tr>
         <tr><td class="v-label">Inisial Pasien</td><td>${data.inisialPasien || makeInitials(data.nama)}</td></tr>
